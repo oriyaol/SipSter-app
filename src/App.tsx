@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { GlobalStyle } from './styles/GlobalStyles';
 import { CafeCard } from './components/CafeCard';
 import { TagFilter } from './components/TagFilter';
@@ -6,25 +6,16 @@ import { ReviewForm } from './components/ReviewForm';
 import { mockCafes } from './mock/cafes';
 import localforage from 'localforage';
 import { log } from "./lib/logger";
+import { sortCafes } from "./lib/sort";
+import type { SortBy } from "./lib/sort";
+import type { Review } from "./types/models";
+
 log("info", "app_started");
-
-type Cafe = {
-  name: string;
-  city: string;
-  tags: string[];
-  rating: number;
-};
-
-type Review = {
-  name: string;
-  rating: number;
-  comment: string;
-  timestamp: string;
-};
 
 function App() {
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [reviews, setReviews] = useState<Record<string, Review[]>>({});
+  const [sortBy, setSortBy] = useState<SortBy>("rating");
 
   // Load reviews on first render
   useEffect(() => {
@@ -46,9 +37,9 @@ function App() {
 
   const handleReviewSubmit = (
     cafeName: string,
-    review: { name: string; rating: number; comment: string }
+    review: Pick<Review, "name" | "rating" | "comment">
   ) => {
-    const newReview = { ...review, timestamp: new Date().toISOString() };
+    const newReview: Review = { ...review, timestamp: new Date().toISOString() };
     setReviews((prev) => ({
       ...prev,
       [cafeName]: [...(prev[cafeName] || []), newReview],
@@ -69,6 +60,12 @@ function App() {
       ? mockCafes
       : mockCafes.filter((c) => selectedTags.every((t) => c.tags.includes(t)));
 
+  // מיון אחרי הסינון
+  const sortedCafes = useMemo(
+    () => sortCafes(filteredCafes, sortBy),
+    [filteredCafes, sortBy]
+  );
+
   return (
     <>
       <GlobalStyle />
@@ -80,6 +77,20 @@ function App() {
         onToggle={handleToggleTag}
       />
 
+      {/* תפריט מיון */}
+      <div style={{ margin: "1rem 0" }}>
+        <label>
+          Sort by:{" "}
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as SortBy)}
+          >
+            <option value="rating">Rating (High → Low)</option>
+            <option value="name">Name (A → Z)</option>
+          </select>
+        </label>
+      </div>
+
       <div
         style={{
           display: 'flex',
@@ -88,7 +99,7 @@ function App() {
           flexDirection: 'column',
         }}
       >
-        {filteredCafes.map((cafe, index) => (
+        {sortedCafes.map((cafe, index) => (
           <div key={index}>
             <CafeCard cafe={cafe} reviews={reviews[cafe.name] || []} />
 
