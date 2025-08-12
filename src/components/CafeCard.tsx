@@ -1,20 +1,9 @@
-import styled from 'styled-components';
+// src/components/CafeCard.tsx
 
-// Type definitions
-type Cafe = {
-  name: string;
-  city: string;
-  tags: string[];
-  rating: number;
-};
+import styled from "styled-components";
+import type { Cafe, Review } from "../types/models";
 
-type Review = {
-  name: string;
-  rating: number;
-  comment: string;
-  timestamp: string;
-};
-
+// Props for the component
 type Props = {
   cafe: Cafe;
   reviews?: Review[]; // optional
@@ -67,21 +56,22 @@ export const CafeCard = ({ cafe, reviews }: Props) => {
       <Title>{cafe.name}</Title>
       <City>{cafe.city}</City>
       <Tags>
-        {cafe.tags.map((tag: string, idx: number) => (
+        {cafe.tags.map((tag, idx) => (
           <Tag key={idx}>{tag}</Tag>
         ))}
       </Tags>
       <Rating>{'★'.repeat(cafe.rating)}{'☆'.repeat(5 - cafe.rating)}</Rating>
 
       {reviews && reviews.length > 0 && (
-        <div style={{ marginTop: '1rem' }}>
-          <h4 style={{ marginBottom: '0.5rem' }}>Reviews:</h4>
+        <div style={{ marginTop: "1rem" }}>
+          <h4 style={{ marginBottom: "0.5rem" }}>Reviews:</h4>
           {reviews.map((review, index) => (
-            <div key={index} style={{ marginBottom: '0.8rem' }}>
-              <strong>{review.name || 'Anonymous'}</strong> –{' '}
+            <div key={index} style={{ marginBottom: "0.8rem" }}>
+              <strong>{review.name || "Anonymous"}</strong> –{" "}
               <em>{new Date(review.timestamp).toLocaleString()}</em>
-              <p style={{ margin: '0.25rem 0' }}>
-                {'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}
+              <p style={{ margin: "0.25rem 0" }}>
+                {"★".repeat(review.rating)}
+                {"☆".repeat(5 - review.rating)}
               </p>
               <p style={{ margin: 0 }}>{review.comment}</p>
             </div>
